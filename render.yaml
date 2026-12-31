@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: ml-autopilot-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: ML_CLIENT_ID
+        sync: false
+      - key: ML_CLIENT_SECRET
+        sync: false
+      - key: ML_REDIRECT_URI
+        value: https://ml-autopilot-backend.onrender.com/auth/callback
+      - key: CORS_ORIGINS
+        value: https://silvacouto63-creator.github.io

@@ -13,15 +13,19 @@ if (existsSync(new URL('../.env', import.meta.url))) {
 
 const PORT = process.env.PORT || 3333
 
-function json(res, status, corpo) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' })
+const ORIGENS = (process.env.CORS_ORIGINS || 'https://silvacouto63-creator.github.io,http://localhost:5173').split(',')
+function json(req, res, status, corpo) {
+  const origem = req.headers.origin
+  const headers = { 'Content-Type': 'application/json; charset=utf-8' }
+  if (origem && ORIGENS.includes(origem)) headers['Access-Control-Allow-Origin'] = origem
+  res.writeHead(status, headers)
   res.end(JSON.stringify(corpo))
 }
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`)
   try {
-    if (url.pathname === '/health') return json(res, 200, { ok: true, auth: statusAuth() })
+    if (url.pathname === '/health') return json(req, res, 200, { ok: true, auth: statusAuth() })
 
     if (url.pathname === '/auth/login') {
       res.writeHead(302, { Location: urlDeAutorizacao() })
@@ -31,16 +35,16 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/auth/callback') {
       const code = url.searchParams.get('code')
       if (!validarState(url.searchParams.get('state'))) {
-        return json(res, 403, { erro: 'State inválido ou expirado (proteção CSRF). Recomece por /auth/login.' })
+        return json(req, res, 403, { erro: 'State inválido ou expirado (proteção CSRF). Recomece por /auth/login.' })
       }
-      if (!code) return json(res, 400, { erro: 'Código de autorização não recebido.' })
+      if (!code) return json(req, res, 400, { erro: 'Código de autorização não recebido.' })
       await trocarCodigoPorToken(code)
-      return json(res, 200, { ok: true, mensagem: 'Autenticado com o Mercado Livre. Refresh token salvo com segurança no backend.' })
+      return json(req, res, 200, { ok: true, mensagem: 'Autenticado com o Mercado Livre. Refresh token salvo com segurança no backend.' })
     }
 
     if (url.pathname === '/api/produtos') {
       const busca = url.searchParams.get('busca') || ''
-      if (!busca.trim()) return json(res, 400, { erro: 'Informe o termo de busca.' })
+      if (!busca.trim()) return json(req, res, 400, { erro: 'Informe o termo de busca.' })
       const produtos = await buscarProdutos({
         busca,
         precoMin: url.searchParams.get('precoMin') || '',
@@ -48,12 +52,12 @@ const server = createServer(async (req, res) => {
         categoria: url.searchParams.get('categoria') || 'Todas',
         ordenacao: url.searchParams.get('ordenacao') || 'relevancia',
       })
-      return json(res, 200, { produtos })
+      return json(req, res, 200, { produtos })
     }
 
-    return json(res, 404, { erro: 'Rota não encontrada.' })
+    return json(req, res, 404, { erro: 'Rota não encontrada.' })
   } catch (erro) {
-    return json(res, 502, { erro: erro.message })
+    return json(req, res, 502, { erro: erro.message })
   }
 })
 
