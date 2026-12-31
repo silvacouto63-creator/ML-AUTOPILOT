@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML AUTOPILOT — Demonstração</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap');
+*{box-sizing:border-box}body{margin:0;font-family:'DM Sans',sans-serif;color:#f4f2fa;background:radial-gradient(ellipse at 75% 0%,rgba(105,54,210,.14),transparent 40%),#09090f}
+.wrap{max-width:980px;margin:0 auto;padding:48px 22px 70px}
+.badge{display:inline-block;padding:7px 14px;border:1px solid #49345f;border-radius:999px;color:#c9a8ff;font-size:12px;font-weight:700;letter-spacing:.08em}
+h1{font-family:'Space Grotesk';font-size:52px;margin:18px 0 10px}h1 span{color:#9855f7}
+.sub{color:#a49db5;font-size:17px;line-height:1.6;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:34px 0}
+.card{background:linear-gradient(145deg,#15131e,#100f17);border:1px solid #292433;border-radius:16px;padding:24px}
+.card h3{margin:0 0 8px;font-family:'Space Grotesk'}.card p{color:#a49db5;line-height:1.55;font-size:14px;margin:0}
+.ok{color:#4ade80;font-weight:700;font-size:12px}.dev{color:#fbbf24;font-weight:700;font-size:12px}
+h2{font-family:'Space Grotesk';margin:44px 0 6px}.note{color:#7d7592;font-size:13px}
+.screen{background:#0d0c14;border:1px solid #292433;border-radius:16px;padding:26px;margin-top:16px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.metric{background:#15131e;border:1px solid #292433;border-radius:12px;padding:16px}.metric b{font-family:'Space Grotesk';font-size:26px;display:block}.metric span{color:#a49db5;font-size:12px}
+.search{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.search div{flex:1;min-width:160px;background:#09090f;border:1px solid #2c2639;border-radius:9px;padding:13px;color:#6d6584;font-size:13px}
+.btn{background:linear-gradient(110deg,#9855f7,#692bd1);border:1px solid #ad79ff;color:#fff;border-radius:9px;padding:13px 22px;font-weight:700;font-size:13px}
+footer{margin-top:54px;color:#6d6584;font-size:12px;border-top:1px solid #201c2c;padding-top:20px;line-height:1.7}
+</style></head><body><div class="wrap">
+<span class="badge">DEMONSTRAÇÃO PÚBLICA · EM DESENVOLVIMENTO</span>
+<h1>ML <span>AUTOPILOT</span></h1>
+<p class="sub">Plataforma de inteligência para afiliados do Mercado Livre: encontrar produtos com potencial de comissão, organizar a operação e preparar conteúdos. Esta página demonstra a interface atual do sistema, em desenvolvimento ativo — funcionalidades em construção estão identificadas como tal.</p>
+
+<h2>Estado real das funcionalidades</h2>
+<div class="grid">
+<div class="card"><span class="ok">● IMPLEMENTADO</span><h3>Dashboard</h3><p>Visão geral da operação: produtos, conteúdos, publicações e comissões, com navegação completa do painel.</p></div>
+<div class="card"><span class="ok">● IMPLEMENTADO</span><h3>Encontrar Ofertas</h3><p>Busca de produtos com filtros de categoria, faixa de preço e ordenação, integrada ao backend via API oficial do Mercado Livre (OAuth 2.0, somente leitura).</p></div>
+<div class="card"><span class="ok">● IMPLEMENTADO</span><h3>Backend seguro</h3><p>Autenticação OAuth 2.0 com proteção CSRF, renovação automática de tokens e credenciais fora do frontend.</p></div>
+<div class="card"><span class="dev">● EM DESENVOLVIMENTO</span><h3>Agentes de IA</h3><p>Garimpeiro, Analista, Copywriter e demais agentes planejados para análise e produção de conteúdo.</p></div>
+<div class="card"><span class="dev">● EM DESENVOLVIMENTO</span><h3>Conteúdos e Publicações</h3><p>Preparação de roteiros e organização de postagens para TikTok, Instagram, YouTube e Facebook.</p></div>
+<div class="card"><span class="dev">● EM DESENVOLVIMENTO</span><h3>Analytics</h3><p>Acompanhamento de cliques, conversões e comissões a partir dos dados do programa de afiliados.</p></div>
+</div>
+
+<h2>Dashboard</h2><p class="note">Representação da tela atual. Valores zerados porque a operação ainda não iniciou vendas.</p>
+<div class="screen"><strong>Visão geral</strong><span style="color:#a49db5"> — Central de operações</span>
+<div class="metrics">
+<div class="metric"><span>Produtos cadastrados</span><b>0</b></div>
+<div class="metric"><span>Conteúdos produzidos</span><b>0</b></div>
+<div class="metric"><span>Publicações</span><b>0</b></div>
+<div class="metric"><span>Comissões</span><b>R$ 0,00</b></div>
+</div></div>
+
+<h2>Encontrar Ofertas</h2><p class="note">Representação da tela atual de busca (agente Garimpeiro).</p>
+<div class="screen"><strong>Encontrar ofertas</strong><span style="color:#a49db5"> — Descubra produtos com potencial para gerar comissões</span>
+<div class="search"><div>Ex.: fone Bluetooth, smartwatch, air fryer...</div><div>Categoria: Todas</div><div>Preço mínimo / máximo</div><span class="btn">⌕ Pesquisar oportunidades</span></div>
+<p class="note" style="margin-top:16px">Resultados exibem imagem, título, preço, vendedor, condição e link oficial do produto no Mercado Livre.</p></div>
+
+<footer>ML AUTOPILOT — projeto em desenvolvimento. Esta demonstração não coleta dados, não exige login e não expõe credenciais. A integração com o Mercado Livre usa apenas a API oficial, com permissões de leitura, respeitando os termos do programa de afiliados.</footer>
+</div></body></html>
