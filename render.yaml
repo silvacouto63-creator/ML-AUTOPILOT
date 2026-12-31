@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ml-autopilot-backend
+    name: ml-autopilot-gb
     runtime: node
     plan: free
     rootDir: backend
@@ -13,6 +13,6 @@ services:
       - key: ML_CLIENT_SECRET
         sync: false
       - key: ML_REDIRECT_URI
-        value: https://ml-autopilot-backend.onrender.com/auth/callback
+        value: https://ml-autopilot-gb.onrender.com/auth/callback
       - key: CORS_ORIGINS
         value: https://silvacouto63-creator.github.io
