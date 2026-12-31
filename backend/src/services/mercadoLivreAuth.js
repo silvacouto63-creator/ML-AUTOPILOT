@@ -1,7 +1,7 @@
 // Autenticação OAuth 2.0 do Mercado Livre com proteção CSRF (state),
 // refresh token de uso único persistido com permissão restrita (0600)
 // e escopos mínimos (somente leitura).
-import { randomBytes, timingSafeEqual } from 'node:crypto'
+import { randomBytes, timingSafeEqual, createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, existsSync, chmodSync } from 'node:fs'
 
 const API = process.env.ML_API_BASE || 'https://api.mercadolibre.com'
@@ -10,6 +10,7 @@ const ESCOPOS = 'read' // permissão mínima: apenas leitura
 
 let cache = { accessToken: null, expiresAt: 0, refreshToken: null }
 let statePendente = null
+let codeVerifierPendente = null
 
 // Recupera refresh token salvo (sobrevive a reinício do servidor)
 if (existsSync(TOKEN_FILE)) {
@@ -50,10 +51,13 @@ async function pedirToken(body) {
 export function urlDeAutorizacao() {
   const { ML_CLIENT_ID } = credenciais()
   statePendente = randomBytes(32).toString('hex') // anti-CSRF, uso único
+  codeVerifierPendente = randomBytes(32).toString('base64url') // PKCE, uso único
+  const codeChallenge = createHash('sha256').update(codeVerifierPendente).digest('base64url')
   const redirect = process.env.ML_REDIRECT_URI || 'http://localhost:3333/auth/callback'
   const params = new URLSearchParams({
     response_type: 'code', client_id: ML_CLIENT_ID,
     redirect_uri: redirect, state: statePendente, scope: ESCOPOS,
+    code_challenge: codeChallenge, code_challenge_method: 'S256',
   })
   return `https://auth.mercadolivre.com.br/authorization?${params}`
 }
@@ -71,7 +75,8 @@ export async function trocarCodigoPorToken(code) {
   return pedirToken({
     grant_type: 'authorization_code', client_id: ML_CLIENT_ID, client_secret: ML_CLIENT_SECRET,
     code, redirect_uri: process.env.ML_REDIRECT_URI || 'http://localhost:3333/auth/callback',
-  })
+    ...(codeVerifierPendente ? { code_verifier: codeVerifierPendente } : {}),
+  }).finally(() => { codeVerifierPendente = null })
 }
 
 export async function obterAccessToken() {

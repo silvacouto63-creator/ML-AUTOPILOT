@@ -42,6 +42,12 @@ const server = createServer(async (req, res) => {
       return json(req, res, 200, { ok: true, mensagem: 'Autenticado com o Mercado Livre. Refresh token salvo com segurança no backend.' })
     }
 
+    if (url.pathname === '/notificacoes') {
+      // Webhook do Mercado Livre: confirma recebimento rápido (200) sem expor dados.
+      // Processamento real entra quando houver tópicos assinados.
+      return json(req, res, 200, { ok: true })
+    }
+
     if (url.pathname === '/api/produtos') {
       const busca = url.searchParams.get('busca') || ''
       if (!busca.trim()) return json(req, res, 400, { erro: 'Informe o termo de busca.' })
