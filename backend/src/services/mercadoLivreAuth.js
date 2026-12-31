@@ -18,12 +18,38 @@ if (existsSync(TOKEN_FILE)) {
 }
 if (!cache.refreshToken && process.env.ML_REFRESH_TOKEN) cache.refreshToken = process.env.ML_REFRESH_TOKEN
 
-function salvarRefreshToken(token) {
+// Persistência do refresh token: disco local é efêmero no Render free, então
+// se TOKEN_STORE_URL/TOKEN_STORE_TOKEN estiverem definidos (Upstash Redis
+// gratuito, via REST), o token é salvo lá; senão, arquivo local 0600.
+const STORE_URL = process.env.TOKEN_STORE_URL
+const STORE_TOKEN = process.env.TOKEN_STORE_TOKEN
+
+async function salvarRefreshToken(token) {
   // Cada refresh token do ML é de uso único: ao renovar, o novo substitui o
-  // antigo IMEDIATAMENTE em disco, antes de qualquer outra operação.
+  // antigo IMEDIATAMENTE, antes de qualquer outra operação.
   cache.refreshToken = token
+  if (STORE_URL && STORE_TOKEN) {
+    await fetch(`${STORE_URL}/set/ml_refresh_token/${encodeURIComponent(token)}`, {
+      headers: { Authorization: `Bearer ${STORE_TOKEN}` },
+    }).catch(() => {})
+    return
+  }
   writeFileSync(TOKEN_FILE, JSON.stringify({ refreshToken: token }), { mode: 0o600 })
   try { chmodSync(TOKEN_FILE, 0o600) } catch {}
+}
+
+async function carregarRefreshToken() {
+  if (cache.refreshToken) return cache.refreshToken
+  if (STORE_URL && STORE_TOKEN) {
+    try {
+      const r = await fetch(`${STORE_URL}/get/ml_refresh_token`, {
+        headers: { Authorization: `Bearer ${STORE_TOKEN}` },
+      })
+      const dados = await r.json().catch(() => ({}))
+      if (dados.result) cache.refreshToken = dados.result
+    } catch {}
+  }
+  return cache.refreshToken
 }
 
 function credenciais() {
@@ -42,7 +68,7 @@ async function pedirToken(body) {
   })
   const dados = await resposta.json().catch(() => ({}))
   if (!resposta.ok) throw new Error(`Falha na autenticação com o Mercado Livre (${resposta.status}): ${dados.message || dados.error || 'erro desconhecido'}`)
-  if (dados.refresh_token) salvarRefreshToken(dados.refresh_token)
+  if (dados.refresh_token) await salvarRefreshToken(dados.refresh_token)
   cache.accessToken = dados.access_token
   cache.expiresAt = Date.now() + (dados.expires_in - 60) * 1000
   return dados
@@ -82,6 +108,7 @@ export async function trocarCodigoPorToken(code) {
 export async function obterAccessToken() {
   if (cache.accessToken && Date.now() < cache.expiresAt) return cache.accessToken
   const { ML_CLIENT_ID, ML_CLIENT_SECRET } = credenciais()
+  await carregarRefreshToken()
   if (cache.refreshToken) {
     return (await pedirToken({ grant_type: 'refresh_token', client_id: ML_CLIENT_ID, client_secret: ML_CLIENT_SECRET, refresh_token: cache.refreshToken })).access_token
   }
